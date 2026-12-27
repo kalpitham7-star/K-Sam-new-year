@@ -117,15 +117,11 @@
     .choice-stage {
       position: relative;
       min-height: 120px;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 16px;
       margin-bottom: 12px;
-    }
-    .choice-stage[hidden],
-    .choice-stage.is-hidden {
-      display: none !important;
     }
     #noBtn { position: relative; }
     .note {
@@ -146,7 +142,7 @@
     <h1 id="title"></h1>
     <p id="body"></p>
 
-    <div class="choice-stage is-hidden" id="choices" hidden>
+    <div class="choice-stage" id="choices">
       <button class="primary" id="yesBtn">YES</button>
       <button class="secondary" id="noBtn">NO</button>
     </div>
@@ -240,8 +236,7 @@
       prevBtn.disabled = i === 0;
       nextBtn.style.display = i === slides.length - 1 ? "none" : "inline-block";
 
-      choicesEl.hidden = !isFinal;
-      choicesEl.classList.toggle("is-hidden", !isFinal);
+      choicesEl.style.display = isFinal ? "flex" : "none";
 
       dodges = 0;
       noBtn.style.position = "relative";
