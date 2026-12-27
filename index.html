@@ -123,6 +123,10 @@
       gap: 16px;
       margin-bottom: 12px;
     }
+    .choice-stage[hidden],
+    .choice-stage.is-hidden {
+      display: none !important;
+    }
     #noBtn { position: relative; }
     .note {
       font-size: 14px;
@@ -142,7 +146,7 @@
     <h1 id="title"></h1>
     <p id="body"></p>
 
-    <div class="choice-stage" id="choices" hidden>
+    <div class="choice-stage is-hidden" id="choices" hidden>
       <button class="primary" id="yesBtn">YES</button>
       <button class="secondary" id="noBtn">NO</button>
     </div>
@@ -202,6 +206,7 @@
 
     let i = 0;
     let dodges = 0;
+    let saidYes = false;
     const deckEl = document.getElementById("deck");
     const progressEl = document.getElementById("progress");
     const tagEl = document.getElementById("tag");
@@ -226,6 +231,7 @@
 
     function render() {
       const s = slides[i];
+      const isFinal = Boolean(s.interactive) && i === slides.length - 1;
       renderDots();
       tagEl.textContent = s.tag;
       titleEl.textContent = s.title;
@@ -233,17 +239,26 @@
       counterEl.textContent = `${i + 1} / ${slides.length}`;
       prevBtn.disabled = i === 0;
       nextBtn.style.display = i === slides.length - 1 ? "none" : "inline-block";
-      choicesEl.hidden = !s.interactive;
-      noteEl.textContent = "";
+
+      choicesEl.hidden = !isFinal;
+      choicesEl.classList.toggle("is-hidden", !isFinal);
+
       dodges = 0;
-      noBtn.style.display = "inline-block";
       noBtn.style.position = "relative";
       noBtn.style.left = "0px";
       noBtn.style.top = "0px";
+
+      if (isFinal && saidYes) {
+        noteEl.textContent = "Yay! Our forever story is officially renewed for the new year, K-Sam.";
+        noBtn.style.display = "none";
+      } else {
+        noteEl.textContent = "";
+        noBtn.style.display = "inline-block";
+      }
     }
 
     function dodgeNo() {
-      if (i !== slides.length - 1) return;
+      if (i !== slides.length - 1 || saidYes) return;
       dodges += 1;
       const maxX = Math.max(40, deckEl.clientWidth - noBtn.offsetWidth - 48);
       const maxY = 58;
@@ -260,8 +275,8 @@
     prevBtn.onclick = () => { if (i > 0) { i--; render(); } };
     nextBtn.onclick = () => { if (i < slides.length - 1) { i++; render(); } };
     yesBtn.onclick = () => {
-      noteEl.textContent = "Yay! Our forever story is officially renewed for the new year, K-Sam.";
-      noBtn.style.display = "none";
+      saidYes = true;
+      render();
     };
     noBtn.addEventListener("mouseenter", dodgeNo);
     noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNo(); }, { passive: false });
