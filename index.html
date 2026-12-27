@@ -6,12 +6,16 @@
   <title>Happy New Year — K-Sam</title>
   <style>
     :root {
-      --bg: #141118;
-      --card: #211b29;
-      --text: #f7f3fc;
-      --muted: #cfc4e0;
-      --accent: #ff6b9d;
+      --bg-1: #ff4d8d;
+      --bg-2: #7b2cbf;
+      --bg-3: #00b4d8;
+      --bg-4: #ffb703;
+      --card: rgba(24, 15, 38, 0.88);
+      --text: #fff9ff;
+      --muted: #f2d9ff;
+      --accent: #ff5d8f;
       --accent-2: #ffd166;
+      --accent-3: #48cae4;
     }
     * { box-sizing: border-box; }
     body {
@@ -19,38 +23,70 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at top, #312147, var(--bg));
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3), var(--bg-4));
+      background-size: 320% 320%;
+      animation: bgShift 14s ease infinite;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       padding: 20px;
     }
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
     .deck {
       position: relative;
-      width: min(560px, 100%);
+      width: min(580px, 100%);
       background: var(--card);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 24px;
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 26px;
       padding: 32px 28px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.42);
       overflow: hidden;
     }
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .dot.active {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--accent-3));
+      transform: scaleY(1.25);
+    }
     .tag {
+      display: inline-block;
       font-size: 12px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent-2);
-      margin-bottom: 12px;
+      color: #1c102b;
+      background: linear-gradient(90deg, var(--accent-2), #ff9ebb);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
     h1 {
       margin: 0 0 14px;
       font-size: clamp(24px, 5vw, 32px);
       line-height: 1.2;
+      background: linear-gradient(90deg, #fff, #ffe082, #80ffdb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     p {
       margin: 0 0 24px;
       color: var(--muted);
       font-size: 16px;
-      line-height: 1.7;
+      line-height: 1.75;
     }
     .controls {
       display: flex;
@@ -63,37 +99,45 @@
       border-radius: 999px;
       padding: 12px 22px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .primary { background: var(--accent); color: #fff; }
-    .secondary { background: rgba(255,255,255,0.12); color: var(--text); }
-    .counter { font-size: 13px; color: var(--muted); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .primary {
+      background: linear-gradient(135deg, #ff4d8d, #ff9e00);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(255, 77, 141, 0.35);
+    }
+    .secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text);
+    }
+    .counter { font-size: 13px; color: var(--muted); font-weight: 600; }
     .choice-stage {
       position: relative;
-      min-height: 115px;
+      min-height: 120px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 16px;
       margin-bottom: 12px;
     }
-    #noBtn {
-      position: relative;
-    }
+    #noBtn { position: relative; }
     .note {
       font-size: 14px;
       color: var(--accent-2);
       min-height: 28px;
       text-align: center;
       margin-bottom: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <main class="deck" id="deck">
+    <div class="progress" id="progress"></div>
     <div class="tag" id="tag"></div>
     <h1 id="title"></h1>
     <p id="body"></p>
@@ -114,34 +158,44 @@
   <script>
     const slides = [
       {
-        tag: "New Year • 7 Months",
+        tag: "Slide 1 • New Year",
         title: "Happy New Year, K-Sam",
-        body: "Even though we haven't met in person yet and haven't had our first real hug, stepping into a brand-new year with you still feels like my favorite blessing."
+        body: "Even though miles still separate us and we haven't had our first real hug yet, entering a brand-new year with you in my corner makes every single day feel brighter, warmer, and worth looking forward to."
       },
       {
-        tag: "Gratitude First",
-        title: "Thank you for everything, K-Sam",
-        body: "I genuinely appreciate your patience, the late-night conversations that make hours disappear, the way you calm my mind, and how you turn simple chats into home."
+        tag: "Slide 2 • Deep Gratitude",
+        title: "Thank you for your patience and heart",
+        body: "I am endlessly grateful for the way you listen without judging me, for the gentleness in your voice when my thoughts get loud, and for making me feel genuinely valued even through a phone screen."
       },
       {
-        tag: "Next Year & Forever",
-        title: "May 6, May 18, and every year after",
-        body: "We met online on May 6, our love anniversary began on May 18, and I want to keep walking this road with you next year, the year after that, and forever after."
+        tag: "Slide 3 • Everyday Magic",
+        title: "Seven months of turning chats into home",
+        body: "Thank you for every random meme, every long late-night talk that stretches past what we planned, and every small check-in that reminds me I'm never truly alone in this long-distance story."
       },
       {
-        tag: "Playful Reminder",
-        title: "The 18th midnight mystery",
-        body: "Every single month on the 18th is our love anniversary, yet somehow your internal clock naps right through 12:00 AM while I'm waiting up, only for you to arrive in the morning with your cutest apology."
+        tag: "Slide 4 • Our Timeline",
+        title: "May 6, May 18, and all our tomorrows",
+        body: "We crossed paths online on May 6, our love anniversary started on May 18, and I thank the universe every day that my favorite chapter of this year turned into the foundation for next year and forever."
       },
       {
-        tag: "Legend Status",
-        title: "Only once in seven months?!",
-        body: "Out of all seven months we've been celebrating our love anniversary, you beat me to midnight literally once—and honestly, I still bring it up like it was a historic world record, K-Sam."
+        tag: "Slide 5 • Teasing Time",
+        title: "The 18th midnight sleepover",
+        body: "Every month on the 18th is our love anniversary, yet somehow your sleep schedule acts like midnight doesn't exist while I'm wide awake holding my wish, only for you to show up in the morning looking all innocent."
       },
       {
-        tag: "Final Question",
+        tag: "Slide 6 • Hall of Fame",
+        title: "Once in seven months is still iconic",
+        body: "Out of all seven months we've celebrated our love anniversary, you beat me to 12:00 AM literally once—and honestly, I'm still grateful for that one miracle while hoping the new year brings a sequel, K-Sam."
+      },
+      {
+        tag: "Slide 7 • Next Year Goals",
+        title: "Growing stronger into next year",
+        body: "Thank you for staying through the busy days, the distance, and my teasing; next year I want even more laughter, bigger dreams, faster midnight wishes on the 18th, and the day we finally meet in person."
+      },
+      {
+        tag: "Slide 8 • Final Question",
         title: "Will you be mine forever, K-Sam?",
-        body: "Let's carry this gratitude into the new year, finally plan the day we meet face-to-face, and see if you can surprise me on the 18th a little more often.",
+        body: "After all the gratitude, memories, and love anniversaries we've shared, tell me—are you ready to walk into next year and forever right beside me?",
         interactive: true
       }
     ];
@@ -149,6 +203,7 @@
     let i = 0;
     let dodges = 0;
     const deckEl = document.getElementById("deck");
+    const progressEl = document.getElementById("progress");
     const tagEl = document.getElementById("tag");
     const titleEl = document.getElementById("title");
     const bodyEl = document.getElementById("body");
@@ -160,8 +215,18 @@
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
 
+    function renderDots() {
+      progressEl.innerHTML = "";
+      slides.forEach((_, idx) => {
+        const d = document.createElement("div");
+        d.className = "dot" + (idx === i ? " active" : "");
+        progressEl.appendChild(d);
+      });
+    }
+
     function render() {
       const s = slides[i];
+      renderDots();
       tagEl.textContent = s.tag;
       titleEl.textContent = s.title;
       bodyEl.textContent = s.body;
@@ -188,14 +253,14 @@
       noBtn.style.left = `${randX}px`;
       noBtn.style.top = `${randY}px`;
       noteEl.textContent = dodges < 3
-        ? "Haha, nice try K-Sam—that button has commitment issues and refuses to cooperate."
-        : "Still chasing it? Just press YES and put a loud alarm before midnight on the 18th.";
+        ? "Nice try, K-Sam—that button refuses to say no to us."
+        : "Still chasing it? Just tap YES and set an alarm before midnight on the 18th.";
     }
 
     prevBtn.onclick = () => { if (i > 0) { i--; render(); } };
     nextBtn.onclick = () => { if (i < slides.length - 1) { i++; render(); } };
     yesBtn.onclick = () => {
-      noteEl.textContent = "Best decision of the new year, K-Sam—our forever journey is officially renewed, and the 18th is watching you.";
+      noteEl.textContent = "Yay! Our forever story is officially renewed for the new year, K-Sam.";
       noBtn.style.display = "none";
     };
     noBtn.addEventListener("mouseenter", dodgeNo);
