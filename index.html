@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year — K-Sam</title>
+  <style>
+    :root {
+      --bg: #141118;
+      --card: #211b29;
+      --text: #f7f3fc;
+      --muted: #cfc4e0;
+      --accent: #ff6b9d;
+      --accent-2: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #312147, var(--bg));
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .deck {
+      position: relative;
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .tag {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(24px, 5vw, 32px);
+      line-height: 1.2;
+    }
+    p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .primary { background: var(--accent); color: #fff; }
+    .secondary { background: rgba(255,255,255,0.12); color: var(--text); }
+    .counter { font-size: 13px; color: var(--muted); }
+    .choice-stage {
+      position: relative;
+      min-height: 115px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    #noBtn {
+      position: relative;
+    }
+    .note {
+      font-size: 14px;
+      color: var(--accent-2);
+      min-height: 28px;
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <div class="tag" id="tag"></div>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+
+    <div class="choice-stage" id="choices" hidden>
+      <button class="primary" id="yesBtn">YES</button>
+      <button class="secondary" id="noBtn">NO</button>
+    </div>
+
+    <div class="note" id="note"></div>
+    <div class="controls">
+      <button class="secondary" id="prevBtn">Back</button>
+      <span class="counter" id="counter"></span>
+      <button class="primary" id="nextBtn">Next</button>
+    </div>
+  </main>
+
+  <script>
+    const slides = [
+      {
+        tag: "New Year • 7 Months",
+        title: "Happy New Year, K-Sam",
+        body: "Even though we haven't met in person yet and haven't had our first real hug, stepping into a brand-new year with you still feels like my favorite blessing."
+      },
+      {
+        tag: "Gratitude First",
+        title: "Thank you for everything, K-Sam",
+        body: "I genuinely appreciate your patience, the late-night conversations that make hours disappear, the way you calm my mind, and how you turn simple chats into home."
+      },
+      {
+        tag: "Next Year & Forever",
+        title: "May 6, May 18, and every year after",
+        body: "We met online on May 6, our love anniversary began on May 18, and I want to keep walking this road with you next year, the year after that, and forever after."
+      },
+      {
+        tag: "Playful Reminder",
+        title: "The 18th midnight mystery",
+        body: "Every single month on the 18th is our love anniversary, yet somehow your internal clock naps right through 12:00 AM while I'm waiting up, only for you to arrive in the morning with your cutest apology."
+      },
+      {
+        tag: "Legend Status",
+        title: "Only once in seven months?!",
+        body: "Out of all seven months we've been celebrating our love anniversary, you beat me to midnight literally once—and honestly, I still bring it up like it was a historic world record, K-Sam."
+      },
+      {
+        tag: "Final Question",
+        title: "Will you be mine forever, K-Sam?",
+        body: "Let's carry this gratitude into the new year, finally plan the day we meet face-to-face, and see if you can surprise me on the 18th a little more often.",
+        interactive: true
+      }
+    ];
+
+    let i = 0;
+    let dodges = 0;
+    const deckEl = document.getElementById("deck");
+    const tagEl = document.getElementById("tag");
+    const titleEl = document.getElementById("title");
+    const bodyEl = document.getElementById("body");
+    const counterEl = document.getElementById("counter");
+    const choicesEl = document.getElementById("choices");
+    const noteEl = document.getElementById("note");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+
+    function render() {
+      const s = slides[i];
+      tagEl.textContent = s.tag;
+      titleEl.textContent = s.title;
+      bodyEl.textContent = s.body;
+      counterEl.textContent = `${i + 1} / ${slides.length}`;
+      prevBtn.disabled = i === 0;
+      nextBtn.style.display = i === slides.length - 1 ? "none" : "inline-block";
+      choicesEl.hidden = !s.interactive;
+      noteEl.textContent = "";
+      dodges = 0;
+      noBtn.style.display = "inline-block";
+      noBtn.style.position = "relative";
+      noBtn.style.left = "0px";
+      noBtn.style.top = "0px";
+    }
+
+    function dodgeNo() {
+      if (i !== slides.length - 1) return;
+      dodges += 1;
+      const maxX = Math.max(40, deckEl.clientWidth - noBtn.offsetWidth - 48);
+      const maxY = 58;
+      const randX = Math.floor(Math.random() * maxX) - maxX / 2;
+      const randY = Math.floor(Math.random() * maxY) - 18;
+      noBtn.style.position = "relative";
+      noBtn.style.left = `${randX}px`;
+      noBtn.style.top = `${randY}px`;
+      noteEl.textContent = dodges < 3
+        ? "Haha, nice try K-Sam—that button has commitment issues and refuses to cooperate."
+        : "Still chasing it? Just press YES and put a loud alarm before midnight on the 18th.";
+    }
+
+    prevBtn.onclick = () => { if (i > 0) { i--; render(); } };
+    nextBtn.onclick = () => { if (i < slides.length - 1) { i++; render(); } };
+    yesBtn.onclick = () => {
+      noteEl.textContent = "Best decision of the new year, K-Sam—our forever journey is officially renewed, and the 18th is watching you.";
+      noBtn.style.display = "none";
+    };
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNo(); }, { passive: false });
+    noBtn.onclick = dodgeNo;
+
+    render();
+  </script>
+</body>
+</html>
